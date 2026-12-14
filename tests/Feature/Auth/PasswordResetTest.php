@@ -19,13 +19,29 @@ class PasswordResetTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_forgot_password_page_displays_the_reset_message_in_french(): void
+    {
+        $this->withSession([
+            'status' => 'We have emailed your password reset link.',
+        ])->get('/forgot-password')
+            ->assertOk()
+            ->assertSee('Nous vous avons envoyé le lien de réinitialisation de votre mot de passe par e-mail.')
+            ->assertDontSee('We have emailed your password reset link.');
+    }
+
     public function test_reset_password_link_can_be_requested(): void
     {
         Notification::fake();
+        app()->setLocale('en');
 
         $user = User::factory()->create();
 
-        $this->post('/forgot-password', ['email' => $user->email]);
+        $response = $this->post('/forgot-password', ['email' => $user->email]);
+
+        $response->assertSessionHas(
+            'status',
+            'Nous vous avons envoyé le lien de réinitialisation de votre mot de passe par e-mail.'
+        );
 
         Notification::assertSentTo($user, ResetPassword::class);
     }

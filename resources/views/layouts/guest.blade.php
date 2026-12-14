@@ -14,29 +14,23 @@
     </head>
 
     <body class="font-sans text-gray-900 antialiased">
+        <main class="guest-auth-page min-h-screen flex flex-col items-center bg-slate-50 py-8 sm:justify-center sm:py-12">
+            <div class="w-full max-w-lg">
+                <div class="guest-back-row">
+                    @include('components.back-button')
+                </div>
 
-        @include('components.back-button')
+                <div class="guest-logo-row">
+                    <a href="/" aria-label="Retour à l’accueil">
+                        <img src="{{ asset('images/logo_crsn.png') }}" alt="Logo CRSN" class="guest-auth-logo">
+                    </a>
+                </div>
 
-        <div class="min-h-screen flex flex-col sm:justify-center items-center
-                    pt-6 sm:pt-0 bg-slate-100">
-
-            <div>
-                <a href="/">
-                    <x-application-logo class="w-32 h-32 fill-current text-green-600" />
-                </a>
+                <section class="guest-auth-panel w-full rounded-xl border border-slate-200 bg-white shadow-lg">
+                    {{ $slot }}
+                </section>
             </div>
-
-            @include('components.back-button')
-
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4
-                        bg-white shadow-xl border border-slate-200
-                        overflow-hidden sm:rounded-2xl">
-
-                {{ $slot }}
-
-            </div>
-
-        </div>
+        </main>
 
     </body>
 </html>

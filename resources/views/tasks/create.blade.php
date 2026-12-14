@@ -10,7 +10,7 @@ Créer une Tâche
 
 @csrf
 
-<label>Plan</label>
+<label>Plan de travail</label>
 
 <select
 name="plan_id"
@@ -26,10 +26,12 @@ style="width:100%;padding:8px;margin-bottom:15px;">
 
 </select>
 
+<label for="titre">Intitulé de la tâche</label>
 <input
 type="text"
+id="titre"
 name="titre"
-placeholder="Titre"
+placeholder="Intitulé de la tâche"
 style="width:100%;padding:8px;margin-bottom:15px;">
 
 <textarea

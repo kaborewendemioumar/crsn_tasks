@@ -1,3 +1,4 @@
+
 <x-guest-layout>
 
     <!-- En-tête -->
@@ -17,9 +18,7 @@
 
         <!-- Nom -->
         <div class="mb-3">
-            <label
-                for="name"
-                class="form-label fw-semibold">
+            <label for="name" class="form-label fw-semibold">
                 Nom complet
             </label>
 
@@ -36,17 +35,13 @@
             >
 
             @error('name')
-                <div class="text-danger small mt-1">
-                    {{ $message }}
-                </div>
+                <div class="text-danger small mt-1">{{ $message }}</div>
             @enderror
         </div>
 
         <!-- Adresse e-mail -->
         <div class="mb-3">
-            <label
-                for="email"
-                class="form-label fw-semibold">
+            <label for="email" class="form-label fw-semibold">
                 Adresse e-mail
             </label>
 
@@ -62,17 +57,84 @@
             >
 
             @error('email')
-                <div class="text-danger small mt-1">
-                    {{ $message }}
-                </div>
+                <div class="text-danger small mt-1">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <!-- Numéro WhatsApp -->
+        <div class="mb-3">
+            <label for="telephone" class="form-label fw-semibold">
+                Numéro de téléphone WhatsApp
+            </label>
+
+            <input
+                id="telephone"
+                type="tel"
+                name="telephone"
+                value="{{ old('telephone') }}"
+                required
+                autocomplete="tel"
+                class="form-control"
+                placeholder="+226 XX XX XX XX"
+            >
+
+            <small class="text-muted">
+                Indiquez votre numéro avec l'indicatif international de votre pays.
+            </small>
+
+            @error('telephone')
+                <div class="text-danger small mt-1">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <!-- Canal de réception -->
+        <div class="mb-4">
+            <label class="form-label fw-semibold">
+                Canal de réception des notifications
+            </label>
+
+            <div class="form-check mb-2">
+                <input
+                    class="form-check-input"
+                    type="radio"
+                    name="canal_notification"
+                    id="canal_whatsapp"
+                    value="whatsapp"
+                    {{ old('canal_notification', 'email') == 'whatsapp' ? 'checked' : '' }}
+                    required
+                >
+
+                <label class="form-check-label" for="canal_whatsapp">
+                    <i class="bi bi-whatsapp text-success"></i>
+                    WhatsApp
+                </label>
+            </div>
+
+            <div class="form-check">
+                <input
+                    class="form-check-input"
+                    type="radio"
+                    name="canal_notification"
+                    id="canal_email"
+                    value="email"
+                    {{ old('canal_notification', 'email') == 'email' ? 'checked' : '' }}
+                    required
+                >
+
+                <label class="form-check-label" for="canal_email">
+                    <i class="bi bi-envelope text-primary"></i>
+                    E-mail
+                </label>
+            </div>
+
+            @error('canal_notification')
+                <div class="text-danger small mt-1">{{ $message }}</div>
             @enderror
         </div>
 
         <!-- Mot de passe -->
         <div class="mb-3">
-            <label
-                for="password"
-                class="form-label fw-semibold">
+            <label for="password" class="form-label fw-semibold">
                 Mot de passe
             </label>
 
@@ -87,17 +149,13 @@
             >
 
             @error('password')
-                <div class="text-danger small mt-1">
-                    {{ $message }}
-                </div>
+                <div class="text-danger small mt-1">{{ $message }}</div>
             @enderror
         </div>
 
         <!-- Confirmation du mot de passe -->
         <div class="mb-4">
-            <label
-                for="password_confirmation"
-                class="form-label fw-semibold">
+            <label for="password_confirmation" class="form-label fw-semibold">
                 Confirmer le mot de passe
             </label>
 
@@ -112,17 +170,13 @@
             >
 
             @error('password_confirmation')
-                <div class="text-danger small mt-1">
-                    {{ $message }}
-                </div>
+                <div class="text-danger small mt-1">{{ $message }}</div>
             @enderror
         </div>
 
         <!-- Actions -->
         <div class="d-grid mb-3">
-            <button
-                type="submit"
-                class="btn btn-primary btn-lg">
+            <button type="submit" class="btn btn-primary btn-lg">
                 S'inscrire
             </button>
         </div>

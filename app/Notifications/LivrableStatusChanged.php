@@ -6,18 +6,14 @@ use App\Models\Livrable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use App\Notifications\Concerns\UsesNotificationPreference;
 
 class LivrableStatusChanged extends Notification
 {
-    use Queueable;
+    use Queueable, UsesNotificationPreference;
 
     public function __construct(public Livrable $livrable)
     {
-    }
-
-    public function via(object $notifiable): array
-    {
-        return ['mail'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -45,5 +41,20 @@ class LivrableStatusChanged extends Notification
             ->line('Veuillez prendre en compte les remarques et effectuer les corrections nécessaires.')
             ->action('Accéder à CRSN Tasks', url('/login'))
             ->salutation("Cordialement,\nL'équipe CRSN Tasks");
+    }
+
+    public function toWhatsApp(object $notifiable): string
+    {
+        $status = $this->livrable->statut === 'Validé' ? 'validé' : 'rejeté';
+        $message = "Bonjour {$notifiable->name}, votre livrable pour la tâche « {$this->livrable->task->titre} » a été {$status}.";
+        $comment = $this->livrable->statut === 'Validé'
+            ? $this->livrable->commentaire_validation
+            : $this->livrable->commentaire_rejet;
+
+        if ($comment) {
+            $message .= " Commentaire : {$comment}.";
+        }
+
+        return $message . ' Consultez CRSN Tasks : ' . url('/login');
     }
 }

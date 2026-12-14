@@ -6,6 +6,122 @@
 @tailwind components;
 @tailwind utilities;
 
+.guest-auth-panel {
+	padding: 1.5rem 1.25rem;
+}
+
+.guest-auth-page {
+	position: relative;
+	padding-left: 1rem !important;
+	padding-right: 1rem !important;
+}
+
+.guest-back-row {
+	position: absolute;
+	top: 1rem;
+	left: 0;
+	z-index: 1;
+}
+
+.guest-logo-row {
+	display: flex;
+	justify-content: center;
+	margin-bottom: 1rem;
+}
+
+.guest-auth-logo {
+	display: block;
+	width: 12rem !important;
+	height: auto;
+	max-height: 12rem;
+	object-fit: contain;
+}
+
+.nav-user-trigger {
+	max-width: 14rem;
+}
+
+.nav-user-name {
+	display: block;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.responsive-user-panel {
+	width: min(18rem, calc(100vw - 1rem));
+}
+
+.nav-user-info {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.app-main,
+.app-content-container,
+.app-content-panel {
+	min-width: 0;
+}
+
+.app-content-panel .table-responsive {
+	-webkit-overflow-scrolling: touch;
+}
+
+.app-content-panel .pagination {
+	flex-wrap: wrap;
+	gap: 0.25rem;
+}
+
+@media (min-width: 640px) {
+	.guest-auth-panel {
+		padding: 2rem;
+	}
+}
+
+@media (max-width: 639.98px) {
+	.app-main {
+		padding-top: 1rem;
+		padding-bottom: 1rem;
+	}
+
+	.app-content-header {
+		margin: 0 0 1rem !important;
+		padding: 1rem !important;
+		border-radius: 1rem !important;
+	}
+
+	.app-content-container {
+		padding-left: 0.75rem !important;
+		padding-right: 0.75rem !important;
+	}
+
+	.app-content-panel {
+		padding: 0.75rem !important;
+		border-radius: 1rem !important;
+	}
+
+	.app-content-panel > .p-6 {
+		padding: 0.5rem !important;
+	}
+
+	.app-content-panel h1,
+	.app-content-panel h2,
+	.app-content-panel h3 {
+		overflow-wrap: anywhere;
+	}
+
+	.app-content-panel .container {
+		max-width: 100%;
+		padding-left: 0.5rem;
+		padding-right: 0.5rem;
+	}
+
+	.app-content-panel .pagination .page-link {
+		padding: 0.35rem 0.6rem;
+	}
+}
+
 @media (max-width: 991.98px) {
 	.navbar-collapse {
 		display: none;

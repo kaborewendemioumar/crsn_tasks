@@ -11,7 +11,7 @@ Modifier une Tâche
 @csrf
 @method('PUT')
 
-<label>Plan</label>
+<label>Plan de travail</label>
 
 <select
 name="plan_id"
@@ -31,8 +31,10 @@ value="{{ $plan->id }}"
 
 </select>
 
+<label for="titre">Intitulé de la tâche</label>
 <input
 type="text"
+id="titre"
 name="titre"
 value="{{ $task->titre }}"
 style="width:100%;padding:8px;margin-bottom:15px;">

@@ -14,12 +14,13 @@
     @endif
     <br><br>
 
+    <div class="table-responsive mt-4">
     <table class="table table-striped" border="1" cellpadding="10">
 
         <tr class="bg-success text-white">
             <th>ID</th>
             <th>Auteur</th>
-            <th>Titre</th>
+            <th>Intitulé du rapport</th>
             <th>Date</th>
             <th>Statut</th>
             <th>Actions</th>
@@ -99,6 +100,7 @@
         @endforeach
 
     </table>
+    </div>
 
     <div class="mt-4">
         {{ $rapports->links('pagination::bootstrap-5') }}

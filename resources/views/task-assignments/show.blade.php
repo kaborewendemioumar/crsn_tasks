@@ -3,7 +3,7 @@
 <div class="p-6">
 
     <h2 class="text-2xl font-bold mb-4">
-        Suivi de la Tâche: {{ $assignment->task->titre }}
+        Suivi de l'intitulé de la tâche : {{ $assignment->task->titre }}
     </h2>
 
     <form action="{{ route('task-assignments.update-progress', $assignment->id) }}" method="POST" enctype="multipart/form-data">

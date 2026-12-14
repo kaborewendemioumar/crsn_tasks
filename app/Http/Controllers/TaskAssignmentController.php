@@ -6,10 +6,15 @@ use App\Notifications\TaskAssignedNotification;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\TaskAssignment;
+use App\Models\TaskAssignmentHistory;
 use App\Models\Livrable;
 use Illuminate\Http\Request;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class TaskAssignmentController extends Controller
 {
@@ -38,6 +43,42 @@ class TaskAssignmentController extends Controller
             'task-assignments.my-tasks',
             compact('assignments')
         );
+    }
+
+    public function myProgression()
+    {
+        $assignments = TaskAssignment::query()
+            ->where('user_id', Auth::id())
+            ->with('task')
+            ->orderByDesc('date_affectation')
+            ->get()
+            ->unique('task_id')
+            ->values();
+
+        return view('task-assignments.my-progression', compact('assignments'));
+    }
+
+    public function consulterMyProgression(string $id)
+    {
+        $assignment = TaskAssignment::with('task')
+            ->where('user_id', Auth::id())
+            ->findOrFail($id);
+
+        $livrablesPrevus = max(0, (int) $assignment->task->nombre_livrables_prevus);
+        $livrablesValides = Livrable::where('task_id', $assignment->task_id)
+            ->where('user_id', Auth::id())
+            ->where('statut', 'Validé')
+            ->count();
+        $pourcentage = $livrablesPrevus > 0
+            ? min(100, (int) round(($livrablesValides / $livrablesPrevus) * 100))
+            : 0;
+
+        return view('task-assignments.my-progression-task', compact(
+            'assignment',
+            'livrablesPrevus',
+            'livrablesValides',
+            'pourcentage'
+        ));
     }
 
     public function progression(string $id)
@@ -99,27 +140,37 @@ class TaskAssignmentController extends Controller
         'date_fin_execution' => 'required|date|after_or_equal:date_affectation',
     ]);
 
-    $assignment = TaskAssignment::create([
-        'task_id' => $request->task_id,
-        'user_id' => $request->user_id,
-        'date_affectation' => $request->date_affectation,
-        'date_fin_execution' => $request->date_fin_execution,
-    ]);
+    $assignment = DB::transaction(function () use ($request) {
+        $assignment = TaskAssignment::create([
+            'task_id' => $request->task_id,
+            'user_id' => $request->user_id,
+            'assigned_by' => Auth::id(),
+            'date_affectation' => $request->date_affectation,
+            'date_fin_execution' => $request->date_fin_execution,
+        ]);
+        $assignment->load(['task', 'user']);
 
-    // Récupérer la tâche et l'utilisateur concernés
-    $assignment->load(['task', 'user']);
+        TaskAssignmentHistory::create([
+            'event_type' => TaskAssignmentHistory::EVENT_ASSIGNED,
+            'task_id' => $assignment->task_id,
+            'task_title' => $assignment->task->titre,
+            'user_id' => $assignment->user_id,
+            'user_name' => $assignment->user->name,
+            'actor_name' => Auth::user()->name,
+            'assignment_date' => $assignment->date_affectation,
+            'date_fin_execution' => $assignment->date_fin_execution,
+        ]);
 
-    // Envoyer une notification à l'utilisateur affecté
-    $assignment->user->notify(
-        new TaskAssignedNotification($assignment->task)
-    );
+        return $assignment;
+    });
 
-    return redirect()
-        ->route('task-assignments.index')
-        ->with(
-            'success',
-            'Tâche affectée avec succès.'
-        );
+    $notificationSent = $this->sendAssignmentNotification($assignment);
+
+    $redirect = redirect()->route('task-assignments.index');
+
+    return $notificationSent
+        ? $redirect->with('success', 'Tâche affectée avec succès.')
+        : $redirect->with('warning', 'Tâche affectée avec succès, mais la notification n’a pas pu être envoyée. Vérifiez la configuration du service de messagerie.');
 }
 
     public function edit(string $id)
@@ -153,35 +204,101 @@ class TaskAssignmentController extends Controller
         'date_fin_execution' => 'required|date|after_or_equal:date_affectation',
     ]);
 
-    $assignment->update([
-        'task_id' => $request->task_id,
-        'user_id' => $request->user_id,
-        'date_affectation' => $request->date_affectation,
-        'date_fin_execution' => $request->date_fin_execution,
-    ]);
-
-    // Recharger la tâche et l'utilisateur après la modification
     $assignment->load(['task', 'user']);
+    $previousTaskId = $assignment->task_id;
+    $previousTaskTitle = $assignment->task->titre;
+    $previousUserId = $assignment->user_id;
+    $previousUserName = $assignment->user->name;
+    $assigneeChanged = (int) $assignment->task_id !== (int) $request->task_id
+        || (int) $assignment->user_id !== (int) $request->user_id;
 
-    // Envoyer un e-mail à l'utilisateur concerné
-    $assignment->user->notify(
-        new TaskAssignedNotification($assignment->task)
-    );
+    DB::transaction(function () use (
+        $assignment,
+        $request,
+        $assigneeChanged,
+        $previousTaskId,
+        $previousTaskTitle,
+        $previousUserId,
+        $previousUserName
+    ) {
+        $assignment->update([
+            'task_id' => $request->task_id,
+            'user_id' => $request->user_id,
+            'assigned_by' => $assigneeChanged || ! $assignment->assigned_by
+                ? Auth::id()
+                : $assignment->assigned_by,
+            'date_affectation' => $request->date_affectation,
+            'date_fin_execution' => $request->date_fin_execution,
+        ]);
 
-    return redirect()
-        ->route('task-assignments.index')
-        ->with(
-            'success',
-            'Affectation modifiée et notification envoyée à l’utilisateur.'
-        );
+        if ($assigneeChanged) {
+            $assignment->load(['task', 'user']);
+
+            TaskAssignmentHistory::create([
+                'event_type' => TaskAssignmentHistory::EVENT_REASSIGNED,
+                'task_id' => $assignment->task_id,
+                'previous_task_id' => $previousTaskId,
+                'task_title' => $assignment->task->titre,
+                'previous_task_title' => $previousTaskTitle,
+                'user_id' => $assignment->user_id,
+                'previous_user_id' => $previousUserId,
+                'user_name' => $assignment->user->name,
+                'previous_user_name' => $previousUserName,
+                'actor_name' => Auth::user()->name,
+                'assignment_date' => $assignment->date_affectation,
+                'date_fin_execution' => $assignment->date_fin_execution,
+            ]);
+        }
+    });
+
+    $notificationSent = $this->sendAssignmentNotification($assignment);
+
+    $redirect = redirect()->route('task-assignments.index');
+
+    return $notificationSent
+        ? $redirect->with('success', 'Affectation modifiée et notification envoyée à l’utilisateur.')
+        : $redirect->with('warning', 'Affectation modifiée, mais la notification n’a pas pu être envoyée. Vérifiez la configuration du service de messagerie.');
 }
+
+    private function sendAssignmentNotification(TaskAssignment $assignment): bool
+    {
+        $assignment->load(['task', 'user']);
+
+        try {
+            $assignment->user->notify(
+                new TaskAssignedNotification($assignment->task)
+            );
+        } catch (HttpClientException | RuntimeException $exception) {
+            Log::warning('La notification d’affectation n’a pas pu être envoyée.', [
+                'task_assignment_id' => $assignment->id,
+                'user_id' => $assignment->user_id,
+                'exception' => $exception->getMessage(),
+            ]);
+
+            return false;
+        }
+
+        return true;
+    }
 
     public function destroy(string $id)
     {
-        $assignment =
-            TaskAssignment::findOrFail($id);
+        DB::transaction(function () use ($id) {
+            $assignment = TaskAssignment::with(['task', 'user'])->findOrFail($id);
 
-        $assignment->delete();
+            TaskAssignmentHistory::create([
+                'event_type' => TaskAssignmentHistory::EVENT_REMOVED,
+                'task_id' => $assignment->task_id,
+                'task_title' => $assignment->task->titre,
+                'user_id' => $assignment->user_id,
+                'user_name' => $assignment->user->name,
+                'actor_name' => Auth::user()->name,
+                'assignment_date' => $assignment->date_affectation,
+                'date_fin_execution' => $assignment->date_fin_execution,
+            ]);
+
+            $assignment->delete();
+        });
 
         return redirect()
             ->route('task-assignments.index')

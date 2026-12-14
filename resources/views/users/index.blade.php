@@ -7,6 +7,18 @@
         Gestion des Utilisateurs
     </h2>
 
+    @if(session('warning'))
+        <div role="alert" class="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900">
+            {{ session('warning') }}
+        </div>
+    @endif
+
+    @if(session('success'))
+        <div role="status" class="mb-4 rounded-lg border border-green-300 bg-green-50 p-4 text-green-900">
+            {{ session('success') }}
+        </div>
+    @endif
+
     <a href="{{ route('users.create') }}"
        style="
             background:green;

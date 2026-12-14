@@ -3,7 +3,7 @@
     <h2 class="text-2xl font-bold mb-4">Progression de la tâche</h2>
 
     <div class="mb-6">
-        <p><strong>Tâche :</strong> {{ $assignment->task->titre }}</p>
+        <p><strong>Intitulé de la tâche :</strong> {{ $assignment->task->titre }}</p>
         <p><strong>Description :</strong> {{ $assignment->task->description ?? 'Aucune description' }}</p>
         <p><strong>Livrables prévus :</strong> {{ $totalLivrables }}</p>
         <p><strong>Utilisateur :</strong> {{ $assignment->user->name }}</p>
@@ -16,7 +16,7 @@
         <table class="table table-bordered table-hover table-striped align-middle">
             <thead class="table-success">
                 <tr>
-                    <th>Fichier</th>
+                    <th>Livrable</th>
                     <th>Date soumission</th>
                     <th>Statut</th>
                     <th>Commentaire</th>
@@ -25,7 +25,13 @@
             <tbody>
                 @forelse($livrables as $livrable)
                     <tr>
-                        <td>{{ $livrable->fichier }}</td>
+                        <td>
+                            @if($livrable->type_livrable === 'commentaire')
+                                Commentaire : {{ \Illuminate\Support\Str::limit($livrable->commentaire, 100) }}
+                            @else
+                                {{ $livrable->fichier }}
+                            @endif
+                        </td>
                         <td>{{ $livrable->date_soumission }}</td>
                         <td>
                             @if($livrable->statut === 'Validé')
@@ -46,33 +52,30 @@
     </div>
 
     <hr class="my-5">
-    <h3 class="text-xl font-semibold mb-3">Évaluation de la progression</h3>
+    <h3 class="text-xl font-semibold mb-3">Progression automatique</h3>
 
     <div style="background:#eff6ff;padding:12px;margin-bottom:15px;border-radius:6px;">
         <strong>Progression selon les livrables validés :</strong>
         {{ $livrablesValides }} / {{ $totalLivrables }} livrable(s) validé(s)
     </div>
 
-    @if(session('success'))
-        <div style="background:#d4edda;padding:10px;color:green;margin-bottom:15px;">{{ session('success') }}</div>
-    @endif
-
-    <form action="{{ route('task-assignments.enregistrerProgression', $assignment->id) }}" method="POST">
-        @csrf
-        <strong>Progression automatique :</strong> {{ $progressionLivrables }} %
-        <br><br>
-        <div class="progress" style="height:30px;">
-            <div id="barreProgression" class="progress-bar bg-success progress-bar-striped progress-bar-animated" role="progressbar" style="width: {{ $progressionLivrables }}%;">
-                {{ $progressionLivrables }} %
-            </div>
+    <strong>{{ $progressionLivrables }} %</strong>
+    <div
+        class="progress"
+        style="height:30px;"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="{{ $progressionLivrables }}"
+    >
+        <div
+            id="barreProgression"
+            class="progress-bar bg-success progress-bar-striped progress-bar-animated"
+            style="width: {{ $progressionLivrables }}%;"
+        >
+            {{ $progressionLivrables }} %
         </div>
-        <br><br>
-        <label for="observation_progression"><strong>Observation</strong></label>
-        <br>
-        <textarea name="observation_progression" id="observation_progression" rows="4" style="width:100%;padding:10px;">{{ old('observation_progression', $assignment->observation_progression) }}</textarea>
-        <br><br>
-        <button type="submit" style="background:green;color:white;padding:10px 20px;border:none;border-radius:5px;cursor:pointer;">Enregistrer l'évaluation</button>
-    </form>
+    </div>
 </div>
 
 </x-app-layout>

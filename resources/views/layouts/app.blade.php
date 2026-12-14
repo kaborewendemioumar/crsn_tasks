@@ -21,17 +21,17 @@
 
             @include('components.back-button')
 
-            <main class="py-10">
+            <main class="app-main py-10">
 
                 @isset($header)
-                    <header class="mx-auto mb-8 max-w-7xl rounded-3xl border border-slate-200 bg-white px-4 py-6 shadow-lg sm:px-6 lg:px-8">
+                    <header class="app-content-header mx-auto mb-8 max-w-7xl rounded-3xl border border-slate-200 bg-white px-4 py-6 shadow-lg sm:px-6 lg:px-8">
                         {{ $header }}
                     </header>
                 @endisset
 
-                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="app-content-container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
-                    <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl">
+                    <div class="app-content-panel rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl">
 
                         {{ $slot }}
 

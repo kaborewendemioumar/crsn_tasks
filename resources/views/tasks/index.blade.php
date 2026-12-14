@@ -19,8 +19,8 @@
         <tr>
 
             <th>ID</th>
-            <th>Plan</th>
-            <th>Titre</th>
+            <th>Plan de travail</th>
+            <th>Intitulé de la tâche</th>
             <th>Priorité</th>
             <th>Statut</th>
             <th>Date limite</th>

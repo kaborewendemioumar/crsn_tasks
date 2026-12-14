@@ -13,13 +13,13 @@
         </a>
     @endif
 
-    <table class="table table-striped" border="1" cellpadding="10" cellspacing="0" width="100%" style="margin-top:20px;">
+    <div class="table-responsive mt-4">
+    <table class="table table-striped" border="1" cellpadding="10" cellspacing="0" width="100%">
 
         <tr class="bg-success text-green">
             <th>ID</th>
-            <th>Tâche</th>
+            <th>Intitulé de la tâche</th>
             <th>Utilisateur</th>
-            <th>Fichier</th>
             <th>Statut</th>
             <th>Date soumission</th>
             <th>Actions</th>
@@ -34,8 +34,6 @@
             <td>{{ $livrable->task->titre }}</td>
 
             <td>{{ $livrable->user->name }}</td>
-
-            <td>{{ $livrable->fichier }}</td>
 
             <td>
                 @if($livrable->statut === 'Validé')
@@ -92,6 +90,7 @@
         @endforeach
 
     </table>
+    </div>
 
     <div class="mt-4">
         {{ $livrables->links('pagination::bootstrap-5') }}

@@ -96,7 +96,7 @@ Rôle :
 
 Votre compte a été créé avec succès.
 
-Bienvenue sur la plateforme de gestion des plans d'action du
+Bienvenue sur la plateforme de gestion des plans de travail du
 
 <strong>Centre de Recherche en Santé de Nouna (CRSN).</strong>
 

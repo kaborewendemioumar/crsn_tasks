@@ -1,8 +1,8 @@
 <nav x-data="{ open: false }" class="relative bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-12">
-            <div class="flex items-center gap-2">
+        <div class="flex h-12 items-center justify-between gap-3">
+            <div class="flex min-w-0 flex-1 items-center gap-2">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}">
@@ -11,7 +11,7 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden sm:flex sm:space-x-8 sm:ml-10 rounded-full bg-slate-50/95 text-slate-700 ring-1 ring-slate-200/60 border border-slate-200/60 px-4 py-2 shadow-sm dark:bg-slate-900/90 dark:text-slate-100 dark:ring-slate-700/60 dark:border-slate-700/60">
+                <div class="hidden min-w-0 flex-1 items-center overflow-x-auto whitespace-nowrap sm:flex sm:space-x-5 sm:ml-4 rounded-full bg-slate-50/95 text-slate-700 ring-1 ring-slate-200/60 border border-slate-200/60 px-3 py-2 shadow-sm dark:bg-slate-900/90 dark:text-slate-100 dark:ring-slate-700/60 dark:border-slate-700/60">
     
 
     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
@@ -21,24 +21,24 @@
     @if(Auth::user()->role == 'administrateur')
 
         <x-nav-link :href="route('plans.index')" :active="request()->routeIs('plans.*')">
-            Plans
+            Plans de travail
         </x-nav-link>
 
         <x-nav-link :href="route('tasks.index')" :active="request()->routeIs('tasks.*')">
             Tâches
         </x-nav-link>
 
-        <x-nav-link :href="route('task-assignments.index')" :active="request()->routeIs('task-assignments.*')">
+        <x-nav-link :href="route('task-assignments.index')" :active="request()->routeIs('task-assignments.*') && !request()->routeIs('task-assignments.history')">
             Affectations
         </x-nav-link>
 
-        <x-nav-link :href="route('livrables.index')" :active="request()->routeIs('livrables.*')">
+        <x-nav-link :href="route('livrables.index')" :active="request()->routeIs('livrables.*') && !request()->routeIs('livrables.history*')">
             Livrables
         </x-nav-link>
-
-        <x-nav-link :href="route('rapports.index')" :active="request()->routeIs('rapports.*')">
-            Rapports
+        <x-nav-link :href="route('history.index')" :active="request()->routeIs('history.*', 'livrables.history*', 'task-assignments.history')">
+            Historique
         </x-nav-link>
+
         <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
             Utilisateurs
         </x-nav-link>
@@ -46,23 +46,22 @@
     @elseif(Auth::user()->role == 'manager')
 
         <x-nav-link :href="route('plans.index')" :active="request()->routeIs('plans.*')">
-            Plans
+            Plans de travail
         </x-nav-link>
 
         <x-nav-link :href="route('tasks.index')" :active="request()->routeIs('tasks.*')">
             Tâches
         </x-nav-link>
 
-        <x-nav-link :href="route('task-assignments.index')" :active="request()->routeIs('task-assignments.*')">
+        <x-nav-link :href="route('task-assignments.index')" :active="request()->routeIs('task-assignments.*') && !request()->routeIs('task-assignments.history')">
             Affectations
         </x-nav-link>
 
-        <x-nav-link :href="route('livrables.index')" :active="request()->routeIs('livrables.*')">
+        <x-nav-link :href="route('livrables.index')" :active="request()->routeIs('livrables.*') && !request()->routeIs('livrables.history*')">
             Livrables
         </x-nav-link>
-
-        <x-nav-link :href="route('rapports.index')" :active="request()->routeIs('rapports.*')">
-            Rapports
+        <x-nav-link :href="route('history.index')" :active="request()->routeIs('history.*', 'livrables.history*', 'task-assignments.history')">
+            Historique
         </x-nav-link>
 
     @elseif(Auth::user()->role == 'utilisateur')
@@ -70,26 +69,27 @@
         <x-nav-link :href="route('task-assignments.my-tasks')" :active="request()->routeIs('task-assignments.my-tasks')">
             Mes tâches
         </x-nav-link>
-        <x-nav-link :href="route('livrables.index')" :active="request()->routeIs('livrables.*')">
+        <x-nav-link :href="route('livrables.index')" :active="request()->routeIs('livrables.*') && !request()->routeIs('livrables.history*')">
             Livrables
         </x-nav-link>
-        <x-nav-link :href="route('rapports.index')" :active="request()->routeIs('rapports.*')">
-            Rapports
+        <x-nav-link :href="route('history.index')" :active="request()->routeIs('history.*', 'livrables.history*', 'task-assignments.history')">
+            Historique
         </x-nav-link>
-
+        <x-nav-link :href="route('task-assignments.my-progression')" :active="request()->routeIs('task-assignments.my-progression', 'task-assignments.consulter-my-progression')">
+            Progression
+        </x-nav-link>
     @endif
 
 </div>
 
             <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ml-6">
-                <div class="rounded-full bg-slate-100/90 text-slate-700 dark:bg-slate-900/90 dark:text-slate-100 px-3 py-1 shadow-sm ring-1 ring-slate-200/60 dark:ring-slate-700/50 border border-slate-200/60 dark:border-slate-700/60">
+            <div class="nav-account-menu ml-auto hidden shrink-0 items-center sm:flex">
                     <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
+                        <button class="nav-user-trigger inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium leading-4 text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-green-600 dark:border-slate-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-slate-700">
+                            <span class="nav-user-name">{{ Auth::user()->name }}</span>
 
-                            <div class="ml-1">
+                            <div class="shrink-0">
                                 <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
                                 </svg>
@@ -131,9 +131,9 @@
     <!-- Responsive Settings Options -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="fixed inset-0 z-20 bg-slate-950/80 backdrop-blur-sm"></div>
-        <div class="fixed inset-y-0 right-0 z-30 w-72 overflow-y-auto bg-white dark:bg-slate-900 p-4 shadow-2xl">
+        <div class="responsive-user-panel fixed inset-y-0 right-0 z-30 overflow-y-auto bg-white dark:bg-slate-900 p-4 shadow-2xl">
             <div class="mb-6 flex items-center justify-between">
-                <div>
+                <div class="nav-user-info">
                     <div class="font-medium text-base text-slate-900 dark:text-slate-100">{{ Auth::user()->name }}</div>
                     <div class="font-medium text-sm text-slate-500 dark:text-slate-400">{{ Auth::user()->email }}</div>
                 </div>
@@ -150,7 +150,7 @@
                 @if(Auth::user()->role == 'administrateur')
 
                     <x-responsive-nav-link :href="route('plans.index')">
-                        Plans
+                        Plans de travail
                     </x-responsive-nav-link>
 
                     <x-responsive-nav-link :href="route('tasks.index')">
@@ -161,13 +161,13 @@
                         Affectations
                     </x-responsive-nav-link>
 
-                    <x-responsive-nav-link :href="route('livrables.index')">
+                    <x-responsive-nav-link :href="route('livrables.index')" :active="request()->routeIs('livrables.*') && !request()->routeIs('livrables.history*')">
                         Livrables
                     </x-responsive-nav-link>
-
-                    <x-responsive-nav-link :href="route('rapports.index')">
-                        Rapports
+                    <x-responsive-nav-link :href="route('history.index')" :active="request()->routeIs('history.*', 'livrables.history*', 'task-assignments.history')">
+                        Historique
                     </x-responsive-nav-link>
+
                     <x-responsive-nav-link :href="route('users.index')">
                         Utilisateurs
                     </x-responsive-nav-link>
@@ -175,7 +175,7 @@
                 @elseif(Auth::user()->role == 'manager')
 
                     <x-responsive-nav-link :href="route('plans.index')">
-                        Plans
+                        Plans de travail
                     </x-responsive-nav-link>
 
                     <x-responsive-nav-link :href="route('tasks.index')">
@@ -186,12 +186,11 @@
                         Affectations
                     </x-responsive-nav-link>
 
-                    <x-responsive-nav-link :href="route('livrables.index')">
+                    <x-responsive-nav-link :href="route('livrables.index')" :active="request()->routeIs('livrables.*') && !request()->routeIs('livrables.history*')">
                         Livrables
                     </x-responsive-nav-link>
-
-                    <x-responsive-nav-link :href="route('rapports.index')">
-                        Rapports
+                    <x-responsive-nav-link :href="route('history.index')" :active="request()->routeIs('history.*', 'livrables.history*', 'task-assignments.history')">
+                        Historique
                     </x-responsive-nav-link>
 
                 @elseif(Auth::user()->role == 'utilisateur')
@@ -199,13 +198,15 @@
                     <x-responsive-nav-link :href="route('task-assignments.my-tasks')">
                         Mes tâches
                     </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('livrables.index')">
+                    <x-responsive-nav-link :href="route('livrables.index')" :active="request()->routeIs('livrables.*') && !request()->routeIs('livrables.history*')">
                         Livrables
                     </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('rapports.index')">
-                        Rapports
+                    <x-responsive-nav-link :href="route('history.index')" :active="request()->routeIs('history.*', 'livrables.history*', 'task-assignments.history')">
+                        Historique
                     </x-responsive-nav-link>
-
+                    <x-responsive-nav-link :href="route('task-assignments.my-progression')">
+                        Progression
+                    </x-responsive-nav-link>
                 @endif
 
                 <form method="POST" action="{{ route('logout') }}">

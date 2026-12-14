@@ -11,11 +11,12 @@
             Aucune tâche n'est actuellement affectée à votre compte.
         </div>
     @else
-        <table class="table table-striped" border="1" cellpadding="10" cellspacing="0" width="100%" style="margin-top:20px;">
+        <div class="table-responsive">
+        <table class="table table-striped" border="1" cellpadding="10" cellspacing="0" width="100%">
             <tr>
                 <th>ID</th>
-                <th>Plan</th>
-                <th>Tâche</th>
+                <th>Plan de travail</th>
+                <th>Intitulé de la tâche</th>
                 <th>Description</th>
                 <th>Livrables prévus</th>
                 <th>Priorité</th>
@@ -39,6 +40,7 @@
                 </tr>
             @endforeach
         </table>
+        </div>
     @endif
 
 </div>

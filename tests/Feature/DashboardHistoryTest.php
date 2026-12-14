@@ -65,12 +65,12 @@ class DashboardHistoryTest extends TestCase
         $dashboard = $this->actingAs($user)->get(route('dashboard'));
 
         $dashboard->assertOk()
+            ->assertDontSee('Rapports')
             ->assertSee(route('plans.index'), false)
             ->assertSee(route('tasks.index'), false)
             ->assertSee(route('tasks.index', ['filter' => 'pending']), false)
             ->assertSee(route('tasks.index', ['filter' => 'overdue']), false)
             ->assertSee(route('tasks.index', ['filter' => 'completed']), false)
-            ->assertSee(route('rapports.index'), false)
             ->assertSee(route('livrables.index', ['filter' => 'submitted']), false)
             ->assertSee(route('livrables.index', ['filter' => 'validated']), false)
             ->assertSee(route('livrables.index'), false);

@@ -2,14 +2,14 @@
 
 <div class="p-6">
 
-    <h2>Modifier un Plan</h2>
+    <h2>Modifier un plan de travail</h2>
 
     <form action="{{ route('plans.update', $plan->id) }}" method="POST">
 
         @csrf
         @method('PUT')
 
-        <p>Titre</p>
+        <p>Intitulé du plan de travail</p>
         <input
             type="text"
             name="titre"

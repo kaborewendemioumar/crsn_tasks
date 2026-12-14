@@ -5,15 +5,11 @@ namespace App\Notifications;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use App\Notifications\Concerns\UsesNotificationPreference;
 
 class AccountActivated extends Notification
 {
-    use Queueable;
-
-    public function via(object $notifiable): array
-    {
-        return ['mail'];
-    }
+    use Queueable, UsesNotificationPreference;
 
     public function toMail(object $notifiable): MailMessage
     {
@@ -25,5 +21,10 @@ class AccountActivated extends Notification
             ->action('Se connecter à CRSN_Tasks', url('/login'))
             ->line('Merci de conserver vos identifiants de connexion de manière confidentielle.')
             ->salutation("Cordialement,\nL'équipe CRSN_Tasks");
+    }
+
+    public function toWhatsApp(object $notifiable): string
+    {
+        return "Bonjour {$notifiable->name}, votre compte CRSN_Tasks est activé. Connectez-vous : " . url('/login');
     }
 }

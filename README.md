@@ -7,6 +7,25 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Notifications WhatsApp (Twilio)
+
+Les utilisateurs qui choisissent WhatsApp à l'inscription reçoivent par ce canal les notifications d'activation de compte, d'affectation de tâche et de changement de statut des livrables et rapports. Les notifications de réinitialisation de mot de passe restent envoyées par e-mail.
+
+1. Créez un compte Twilio et activez WhatsApp. Pour tester, activez le Sandbox WhatsApp dans la console Twilio et faites rejoindre ce Sandbox au numéro qui recevra les messages.
+2. Copiez le SID du compte, le jeton d'authentification et le numéro WhatsApp d'expédition fournis par Twilio dans votre fichier `.env` :
+
+   ```dotenv
+   TWILIO_ACCOUNT_SID=AC...
+   TWILIO_AUTH_TOKEN=...
+   TWILIO_WHATSAPP_FROM=+14155238886
+   ```
+
+   Utilisez l'expéditeur exact indiqué dans votre console Twilio, au format international sans le préfixe `whatsapp:`.
+3. En mode Sandbox, videz le cache de configuration (`php artisan config:clear`), puis déclenchez une notification (par exemple l'activation d'un compte ayant choisi WhatsApp). Le destinataire doit avoir rejoint le Sandbox.
+4. Pour les messages professionnels hors de la fenêtre de conversation WhatsApp de 24 heures, créez et faites approuver dans Twilio un modèle WhatsApp Utility avec le texte `Notification CRSN Tasks : {{1}}`, puis indiquez son SID Content dans `TWILIO_WHATSAPP_CONTENT_SID`. Sans ce modèle, les messages utilisent le corps texte libre, qui convient aux essais dans la fenêtre de conversation.
+
+Ne partagez pas et ne versionnez jamais les identifiants Twilio. Une erreur de configuration ou un rejet Twilio est remonté par l'application et doit être vérifié dans les journaux Laravel et la console Twilio.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

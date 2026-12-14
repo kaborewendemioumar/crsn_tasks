@@ -31,7 +31,7 @@
         @method('PUT')
 
         <div class="mb-3">
-            <label class="form-label fw-bold">Titre</label>
+            <label class="form-label fw-bold">Intitulé du rapport</label>
             <input type="text" name="titre" value="{{ $rapport->titre }}" class="form-control" required>
             @error('titre')
                 <span class="text-danger">{{ $message }}</span>

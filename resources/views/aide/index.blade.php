@@ -51,7 +51,7 @@
 
 <p class="text-muted">
 
-Consultez le guide d'utilisation de la plateforme CRSN Tasks.
+Consultez le guide complet : utilisation de la plateforme, historiques des affectations et des livrables, suivi des décisions et recherche rapide dans le guide.
 
 </p>
 

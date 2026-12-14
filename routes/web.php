@@ -6,9 +6,21 @@ use App\Http\Controllers\PlanController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskAssignmentController;
 use App\Http\Controllers\LivrableController;
+use App\Http\Controllers\LivrableHistoryController;
+use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\TaskAssignmentHistoryController;
 use App\Http\Controllers\RapportController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
-Route::get('/account-pending', function () {
+Route::get('/account-pending', function (Request $request) {
+    if (Auth::check() && ! Auth::user()->active) {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+    }
+
     return view('auth.account-pending');
 })->name('account.pending');
 
@@ -39,7 +51,6 @@ return view('aide.guide');
 use App\Models\Plan;
 use App\Models\Task;
 use App\Models\Livrable;
-use App\Models\Rapport;
 
 Route::get('/dashboard', function () {
 
@@ -72,8 +83,6 @@ Route::get('/dashboard', function () {
             'statut',
             'Validé'
         )->count(),
-
-        'rapports' => Rapport::count(),
 
     ]);
 
@@ -198,12 +207,26 @@ Route::middleware([
     'role:utilisateur,administrateur,manager'
 ])->group(function () {
 
+    Route::get('historique', [HistoryController::class, 'index'])
+        ->name('history.index');
+
+    Route::get('historique-affectations', [TaskAssignmentHistoryController::class, 'index'])
+        ->name('task-assignments.history');
+
     Route::get(
         'mes-taches',
         [TaskAssignmentController::class, 'myTasks']
     )->name('task-assignments.my-tasks');
 
-    
+    Route::get(
+        'ma-progression',
+        [TaskAssignmentController::class, 'myProgression']
+    )->middleware('role:utilisateur')->name('task-assignments.my-progression');
+
+    Route::get(
+        'ma-progression/{id}/consulter',
+        [TaskAssignmentController::class, 'consulterMyProgression']
+    )->middleware('role:utilisateur')->name('task-assignments.consulter-my-progression');
 
 
 
@@ -214,6 +237,12 @@ Route::middleware([
 
     Route::get('livrables/{livrable}/download', [LivrableController::class, 'download'])
         ->name('livrables.download');
+
+    Route::get('historique-livrables', [LivrableHistoryController::class, 'index'])
+        ->name('livrables.history');
+
+    Route::get('historique-livrables/{version}/download', [LivrableHistoryController::class, 'download'])
+        ->name('livrables.history.download');
 
     Route::resource(
         'rapports',

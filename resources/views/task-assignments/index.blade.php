@@ -3,15 +3,28 @@
 <div class="p-6">
     <h2 class="text-2xl font-bold mb-4">Liste des Affectations</h2>
 
+    @if(session('warning'))
+        <div role="alert" class="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900">
+            {{ session('warning') }}
+        </div>
+    @endif
+
+    @if(session('success'))
+        <div role="status" class="mb-4 rounded-lg border border-green-300 bg-green-50 p-4 text-green-900">
+            {{ session('success') }}
+        </div>
+    @endif
+
     <a href="{{ route('task-assignments.create') }}"
        style="background:green;color:white;padding:10px;text-decoration:none;">
         Nouvelle Affectation
     </a>
 
-    <table class="table table-striped" border="1" cellpadding="10" cellspacing="0" width="100%" style="margin-top:20px;">
+    <div class="table-responsive mt-4">
+    <table class="table table-striped" border="1" cellpadding="10" cellspacing="0" width="100%">
         <tr class="bg-success text-white">
             <th>ID</th>
-            <th>Tâche</th>
+            <th>Intitulé de la tâche</th>
             <th>Description</th>
             <th>Livrables prévus</th>
             <th>Utilisateur</th>
@@ -59,6 +72,7 @@
             </tr>
         @endforeach
     </table>
+    </div>
 
     <div class="mt-4">
         {{ $assignments->links('pagination::bootstrap-5') }}

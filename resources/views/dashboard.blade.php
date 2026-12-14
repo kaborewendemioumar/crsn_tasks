@@ -15,10 +15,10 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
 
-                <!-- Plans -->
+                <!-- Plans de travail -->
                 <a href="{{ route('plans.index') }}"
                    class="bg-blue-100 shadow rounded-lg p-6 border-l-4 border-blue-600 transition hover:shadow-lg hover:-translate-y-0.5">
-                    <h3 class="text-lg font-bold">📋 Plans</h3>
+                    <h3 class="text-lg font-bold">📋 Plans de travail</h3>
                     <p class="text-4xl font-bold mt-4">
                         {{ $plans }}
                     </p>
@@ -97,18 +97,6 @@
                     <span class="mt-3 block text-sm font-medium text-purple-800">
                         Voir l'historique
                     </span>
-                </a>
-
-                <!-- Rapports -->
-                <a href="{{ route('rapports.index') }}"
-                   class="bg-red-100 shadow rounded-lg p-6 border-l-4 border-red-600 transition hover:shadow-lg hover:-translate-y-0.5">
-                    <h3 class="text-lg font-bold">
-                        📊 Rapports
-                    </h3>
-                    <p class="text-5xl font-extrabold mt-4 text-center">
-                        {{ $rapports }}
-                    </p>
-                    <span class="mt-3 block text-sm font-medium text-red-800">Voir la liste</span>
                 </a>
 
             </div>

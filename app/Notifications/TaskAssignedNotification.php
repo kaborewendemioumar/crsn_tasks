@@ -6,18 +6,14 @@ use App\Models\Task;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use App\Notifications\Concerns\UsesNotificationPreference;
 
 class TaskAssignedNotification extends Notification
 {
-    use Queueable;
+    use Queueable, UsesNotificationPreference;
 
     public function __construct(public Task $task)
     {
-    }
-
-    public function via(object $notifiable): array
-    {
-        return ['mail'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -31,5 +27,10 @@ class TaskAssignedNotification extends Notification
             ->action('Accéder à CRSN Tasks', url('/login'))
             ->line('Merci de prendre connaissance de cette nouvelle tâche.')
             ->salutation("Cordialement,\nL'équipe CRSN Tasks");
+    }
+
+    public function toWhatsApp(object $notifiable): string
+    {
+        return "Bonjour {$notifiable->name}, une nouvelle tâche vous a été attribuée : {$this->task->titre}. Consultez-la sur CRSN Tasks : " . url('/login');
     }
 }

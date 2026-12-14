@@ -3,7 +3,7 @@
 <div class="p-6">
 
     <h2 class="text-2xl font-bold mb-4">
-        Créer un Plan
+        Créer un plan de travail
     </h2>
 
     <form action="{{ route('plans.store') }}" method="POST">
@@ -13,7 +13,7 @@
         <input
             type="text"
             name="titre"
-            placeholder="Titre"
+            placeholder="Intitulé du plan de travail"
             class="border p-2 w-full mb-3">
 
         <textarea

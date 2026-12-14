@@ -28,7 +28,7 @@
                 </tr>
 
                 <tr>
-                    <th>Titre</th>
+                    <th>Intitulé du rapport</th>
                     <td>{{ $rapport->titre }}</td>
                 </tr>
 

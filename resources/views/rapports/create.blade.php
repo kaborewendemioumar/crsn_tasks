@@ -20,7 +20,7 @@ method="POST">
 
 @csrf
 
-<label>Titre</label>
+<label>Intitulé du rapport</label>
 
 <input
 type="text"

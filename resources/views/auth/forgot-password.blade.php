@@ -21,7 +21,7 @@
     <!-- Message de session -->
     @if (session('status'))
         <div class="alert alert-success" role="alert">
-            {{ session('status') }}
+            Nous vous avons envoyé le lien de réinitialisation de votre mot de passe par e-mail.
         </div>
     @endif
 

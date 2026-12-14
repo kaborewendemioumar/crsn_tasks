@@ -1,3 +1,4 @@
+
 <x-app-layout>
 
 <div class="p-6">
@@ -6,10 +7,48 @@
         Détails du Livrable
     </h2>
 
+    {{-- Messages d'erreur en rouge --}}
+    @if ($errors->any())
+        <div class="mb-4 rounded-lg border border-red-300 bg-red-50 p-4 text-red-700">
+            <strong>Attention !</strong>
+            <ul class="mt-2 list-disc pl-5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    {{-- Messages de succès ou d'erreur --}}
+    @if(session('success'))
+        <div class="mb-4 rounded-lg border border-green-300 bg-green-50 p-4 text-green-700">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="mb-4 rounded-lg border border-red-300 bg-red-50 p-4 text-red-700">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if(session('warning'))
+        <div role="alert" class="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900">
+            {{ session('warning') }}
+        </div>
+    @endif
+
     <div style="margin-bottom:20px;">
+
         <p><strong>ID :</strong> {{ $livrable->id }}</p>
-        <p><strong>Tâche :</strong> {{ $livrable->task->titre }}</p>
+        <p><strong>Intitulé de la tâche :</strong> {{ $livrable->task->titre }}</p>
         <p><strong>Utilisateur :</strong> {{ $livrable->user->name }}</p>
+
+        <p>
+            <strong>Type de livrable :</strong>
+            {{ $livrable->type_livrable === 'commentaire' ? 'Commentaire simple' : 'Fichier' }}
+        </p>
+
         <p>
             <strong>Statut :</strong>
             @if($livrable->statut === 'Validé')
@@ -22,106 +61,152 @@
                 <span class="badge bg-warning text-dark">⏳ Soumis</span>
             @endif
         </p>
-        <p><strong>Date soumission :</strong> {{ $livrable->date_soumission }}</p>
-        <p>
-            <strong>Commentaire de l'utilisateur :</strong>
-            {{ $livrable->commentaire ?? 'Aucun commentaire' }}
-        </p>
 
+        <p><strong>Date soumission :</strong> {{ $livrable->date_soumission }}</p>
+
+        {{-- Contenu du livrable --}}
+        @if($livrable->type_livrable === 'commentaire')
+            <div class="mt-4 rounded-lg border bg-gray-50 p-4">
+                <strong>Contenu du livrable :</strong>
+                <p class="mt-2 whitespace-pre-line">{{ $livrable->commentaire }}</p>
+            </div>
+        @elseif($livrable->type_livrable === 'fichier' && $livrable->fichier)
+            <div class="mt-4">
+                <strong>Fichier soumis :</strong>
+                <p class="mt-2">{{ $livrable->fichier }}</p>
+            </div>
+        @endif
+
+        {{-- Commentaire de validation --}}
         @if($livrable->commentaire_validation)
-            <div class="alert alert-warning" style="margin-top:15px;">
-                <strong>📝 Commentaire du manager :</strong>
+            <div class="mt-4 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800">
+                <strong>📝 Commentaire de validation :</strong>
                 <p class="mt-2">{{ $livrable->commentaire_validation }}</p>
             </div>
         @endif
 
-        {{-- Message et action après une décision --}}
+        {{-- Motif du rejet --}}
+        @if($livrable->commentaire_rejet && $livrable->statut === 'Rejeté')
+            <div class="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">
+                <strong>❌ Motif du rejet :</strong>
+                <p class="mt-2">{{ $livrable->commentaire_rejet }}</p>
+            </div>
+        @endif
+
+        {{-- Correction disponible pour l'utilisateur --}}
         @if($livrable->statut === 'Rejeté' && auth()->id() === $livrable->user_id)
-            <div class="alert alert-info">
+            <div class="alert alert-info mt-4">
                 <strong>💡 Correction disponible :</strong>
-            <p>Vous pouvez corriger ce livrable puis le resoumettre pour une nouvelle vérification.</p>
-                <a href="{{ route('livrables.edit', $livrable->id) }}" class="btn btn-warning btn-sm">
-                    ✏️ Corriger et resoummettre
+                <p>Vous pouvez corriger ce livrable puis le resoumettre pour une nouvelle vérification.</p>
+
+                <a href="{{ route('livrables.edit', $livrable->id) }}"
+                   class="btn btn-warning btn-sm">
+                    ✏️ Corriger et resoumettre
                 </a>
             </div>
         @endif
+
     </div>
 
-    <div>
-        <h3 class="text-xl font-semibold mb-2">Fichier</h3>
-        <a href="{{ route('livrables.download', $livrable->id) }}" target="_blank" aria-label="Ouvrir le livrable" style="display:inline-flex;align-items:center;padding:10px 15px;background:blue;color:white;text-decoration:none;border-radius:4px;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16" style="margin-right:8px;">
-              <path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5zm-.367 1a.5.5 0 0 0-.496.562l.640 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.640-5.124A.5.5 0 0 0 14.367 7z"/>
-            </svg>
-            Ouvrir le livrable
-        </a>
-    </div>
-    @if(in_array(auth()->user()->role, ['manager', 'administrateur']) && $livrable->statut == 'Soumis')
+    {{-- Accès au fichier --}}
+    @if($livrable->type_livrable === 'fichier' && $livrable->fichier)
+        <div>
+            <h3 class="text-xl font-semibold mb-2">Fichier</h3>
 
-<hr style="margin:30px 0;">
+            <a href="{{ route('livrables.download', $livrable->id) }}"
+               target="_blank"
+               aria-label="Ouvrir le livrable"
+               style="display:inline-flex;align-items:center;padding:10px 15px;background:blue;color:white;text-decoration:none;border-radius:4px;">
+                Ouvrir le livrable
+            </a>
+        </div>
+    @endif
 
-<h3 class="text-xl font-semibold mb-3">
-    Validation du livrable
-</h3>
+    {{-- Validation et rejet --}}
+    @if(in_array(auth()->user()->role, ['manager', 'administrateur']) && $livrable->statut === 'Soumis')
 
-<label>
-    <strong>Commentaire de validation :</strong>
-</label>
+        <hr style="margin:30px 0;">
 
-<br>
+        <h3 class="text-xl font-semibold mb-3">
+            Traitement du livrable
+        </h3>
 
-<form action="{{ route('livrables.valider', $livrable->id) }}"
-      method="POST"
-      style="display:inline-block; margin-right:10px;">
+        {{-- Formulaire de validation --}}
+        <div class="mb-8 rounded-lg border border-green-200 p-4">
 
-    @csrf
+            <h4 class="mb-3 font-semibold text-green-700">
+                Valider le livrable
+            </h4>
 
-    <textarea
-        name="commentaire_validation"
-        rows="4"
-        required
-        style="width:100%;padding:10px;"
-        placeholder="Expliquez pourquoi le livrable est validé..."></textarea>
+            <form action="{{ route('livrables.valider', $livrable->id) }}"
+                  method="POST">
 
-    <br><br>
+                @csrf
 
-    <button type="submit"
-            style="background:green;color:white;padding:10px 20px;border:none;border-radius:5px;cursor:pointer;">
-        ✅ Valider
-    </button>
+                <label class="mb-2 block font-semibold">
+                    Commentaire de validation (obligatoire)
+                </label>
 
-</form>
+                <textarea
+                    name="commentaire_validation"
+                    rows="4"
+                    required
+                    maxlength="1000"
+                    class="w-full rounded border p-3"
+                    placeholder="Expliquez pourquoi le livrable est validé...">{{ old('commentaire_validation') }}</textarea>
 
-<br><br>
+                @error('commentaire_validation')
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
 
-<!-- Formulaire de rejet -->
-<form action="{{ route('livrables.rejeter', $livrable->id) }}"
-      method="POST">
+                <button
+                    type="submit"
+                    class="mt-3 rounded bg-green-600 px-5 py-2 font-semibold text-white hover:bg-green-700"
+                    style="border:1px solid #15803d;background-color:#15803d;color:#fff;cursor:pointer;"
+                >
+                    Valider
+                </button>
 
-    @csrf
+            </form>
+        </div>
 
-    <label>
-        <strong>Motif du rejet :</strong>
-    </label>
+        {{-- Formulaire de rejet --}}
+        <div class="rounded-lg border border-red-200 p-4">
 
-    <br>
+            <h4 class="mb-3 font-semibold text-red-700">
+                ❌ Rejeter le livrable
+            </h4>
 
-    <textarea
-        name="commentaire"
-        rows="4"
-        style="width:100%;padding:10px;"
-        placeholder="Expliquez pourquoi le livrable est rejeté..."></textarea>
+            <form action="{{ route('livrables.rejeter', $livrable->id) }}"
+                  method="POST">
 
-    <br><br>
+                @csrf
 
-    <button type="submit"
-            style="background:red;color:white;padding:10px 20px;border:none;border-radius:5px;cursor:pointer;">
-        ❌ Rejeter
-    </button>
+                <label class="mb-2 block font-semibold">
+                    Motif du rejet (obligatoire)
+                </label>
 
-</form>
+                <textarea
+                    name="commentaire_rejet"
+                    rows="4"
+                    required
+                    maxlength="1000"
+                    class="w-full rounded border p-3"
+                    placeholder="Expliquez obligatoirement pourquoi le livrable est rejeté...">{{ old('commentaire_rejet') }}</textarea>
 
-@endif
+                @error('commentaire_rejet')
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+
+                <button type="submit"
+                        class="mt-3 rounded bg-red-600 px-5 py-2 text-white hover:bg-red-700">
+                    ❌ Rejeter
+                </button>
+
+            </form>
+        </div>
+
+    @endif
 
 </div>
 

@@ -10,9 +10,9 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
+        ->withMiddleware(function (Middleware $middleware): void {
 
-        // Ligne cruciale ajoutée pour Render pour éliminer définitivement l'erreur 419
+        // Force Laravel à faire confiance aux en-têtes HTTPS envoyés par Render
         $middleware->trustProxies(at: '*');
 
         $middleware->alias([
@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
     })
+
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();

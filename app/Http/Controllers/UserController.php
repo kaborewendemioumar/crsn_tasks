@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 use App\Notifications\AccountActivated;
 use App\Models\User;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 class UserController extends Controller
 {
@@ -76,13 +79,26 @@ class UserController extends Controller
 
     // Envoyer l'e-mail uniquement lors du passage
     // de compte inactif à compte actif
+    $notificationSent = true;
+
     if (!$wasActive && $newActive) {
-        $user->notify(new AccountActivated());
+        try {
+            $user->notify(new AccountActivated());
+        } catch (HttpClientException | RuntimeException $exception) {
+            Log::warning('La notification d’activation du compte n’a pas pu être envoyée.', [
+                'user_id' => $user->id,
+                'exception' => $exception->getMessage(),
+            ]);
+
+            $notificationSent = false;
+        }
     }
 
-    return redirect()
-        ->route('users.index')
-        ->with('success', 'Utilisateur modifié.');
+    $redirect = redirect()->route('users.index');
+
+    return $notificationSent
+        ? $redirect->with('success', 'Utilisateur modifié.')
+        : $redirect->with('warning', 'Compte activé, mais la notification n’a pas pu être envoyée. Vérifiez la configuration du service de messagerie.');
 }
     public function updatePassword(Request $request, $id)
 {
